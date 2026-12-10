@@ -15,7 +15,7 @@ Trend-following strategy using a Simple Moving Average (SMA) crossover. Enters a
 - **Source:** OANDA
 
 ## Methodology
-- **Libraries:** Python, Pandas, NumPy, Matplotlib
+- **Libraries:** Python, Pandas, Plotly, Matplotlib, Requests, Numpy
 - **Assumptions:**
   - Spread: 1.5 pips fixed
   - Slippage: 0.5 pip per trade
