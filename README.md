@@ -1,6 +1,6 @@
 # EUR/USD Strategy Backtest (Python)
 
-> **Status:** work in progress – last updated [09/11/2026]
+> **Status:** work in progress – last updated [10/11/2026]
 
 ## Overview
 Independent project to design and backtest a quantitative trading strategy on the EUR/USD currency pair in Python. The goal is to apply a rigorous methodology (realistic assumptions, out-of-sample testing) rather than to claim a profitable strategy.
