@@ -1,6 +1,6 @@
 # EUR/USD Strategy Backtest (Python)
 
-> **Status:** work in progress – last updated [11/10/2026]
+> **Status:** work in progress – last updated [09/11/2026]
 
 ## Overview
 Independent project to design and backtest a quantitative trading strategy on the EUR/USD currency pair in Python. The goal is to apply a rigorous methodology (realistic assumptions, out-of-sample testing) rather than to claim a profitable strategy.
@@ -15,7 +15,7 @@ Trend-following strategy using a Simple Moving Average (SMA) crossover. Enters a
 - **Source:** OANDA
 
 ## Methodology
-- **Libraries:** Python, Pandas, NumPy, Matplotlib
+- **Libraries:** Python, Pandas, Plotly, Matplotlib, Requests, Numpy
 - **Assumptions:**
   - Spread: 1.5 pips fixed
   - Slippage: 0.5 pip per trade
