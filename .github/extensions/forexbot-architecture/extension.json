@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "forexbot-architecture",
+      "displayName": "ForexBot Architecture",
+      "description": "Interactive architecture diagram for the ForexBot data, transformation, and plotting pipeline.",
+      "actions": [
+        {
+          "name": "highlight_node",
+          "description": "Highlights a component in the architecture diagram.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "node": {
+                "type": "string",
+                "enum": ["oanda", "instruments", "candles", "cache", "pandas", "moving-average", "plotly"]
+              }
+            },
+            "required": ["node"]
+          }
+        },
+        {
+          "name": "reset_view",
+          "description": "Clears the highlighted component."
+        }
+      ]
+    }
+  ]
+}

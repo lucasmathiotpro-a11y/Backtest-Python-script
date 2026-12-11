@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ForexBot Architecture</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10151a;
+      --panel: #172129;
+      --panel-2: #1d2a33;
+      --line: #3a4b56;
+      --text: #eef4f7;
+      --muted: #9fb0ba;
+      --accent: #5de0b5;
+      --blue: #67aef7;
+      --gold: #e8b86d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 860px;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { min-height: 100vh; padding: 24px; }
+    header { display: flex; align-items: end; justify-content: space-between; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 22px; letter-spacing: .01em; }
+    .subtitle { color: var(--muted); margin-top: 3px; }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    button:hover { border-color: var(--accent); }
+    .canvas {
+      position: relative;
+      min-height: 620px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background:
+        linear-gradient(var(--panel) 1px, transparent 1px),
+        linear-gradient(90deg, var(--panel) 1px, transparent 1px),
+        #12191f;
+      background-size: 24px 24px;
+      overflow: hidden;
+    }
+    .stage-label {
+      position: absolute;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .node {
+      position: absolute;
+      width: 210px;
+      min-height: 92px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 13px 14px;
+      box-shadow: 0 10px 28px rgba(0,0,0,.18);
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s, transform .15s;
+    }
+    .node:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .node:hover { transform: translateY(-2px); border-color: #6f8796; }
+    .node.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(93,224,181,.18), 0 14px 34px rgba(0,0,0,.28);
+    }
+    .node .kind { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+    .node strong { display: block; margin: 3px 0 5px; font-size: 16px; }
+    .node .detail { color: #b8c5cc; font-size: 12px; }
+    #oanda { left: 32px; top: 76px; }
+    #instruments { left: 292px; top: 40px; }
+    #candles { left: 292px; top: 178px; }
+    #cache { left: 552px; top: 109px; }
+    #pandas { left: 812px; top: 109px; }
+    #moving-average { left: 812px; top: 312px; }
+    #plotly { left: 552px; top: 312px; }
+    .arrow {
+      position: absolute;
+      height: 2px;
+      background: var(--line);
+      transform-origin: 0 50%;
+    }
+    .arrow::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: -4px;
+      border-left: 7px solid var(--line);
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+    #a1 { left: 242px; top: 122px; width: 50px; }
+    #a2 { left: 502px; top: 122px; width: 50px; }
+    #a3 { left: 762px; top: 155px; width: 50px; }
+    #a4 { left: 917px; top: 201px; width: 111px; transform: rotate(90deg); }
+    #a5 { left: 812px; top: 358px; width: 50px; transform: rotate(180deg); }
+    .flow-note {
+      position: absolute;
+      left: 552px;
+      top: 458px;
+      width: 470px;
+      border-left: 3px solid var(--blue);
+      background: rgba(23,33,41,.92);
+      padding: 12px 14px;
+      color: #bcc8cf;
+      border-radius: 0 8px 8px 0;
+    }
+    .legend { display: flex; gap: 16px; color: var(--muted); font-size: 12px; margin-top: 12px; }
+    .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>ForexBot Architecture</h1>
+        <div class="subtitle">OANDA practice data pipeline and H1 candle visualization</div>
+      </div>
+      <button id="reset" type="button">Reset highlight</button>
+    </header>
+    <section class="canvas" aria-label="Architecture diagram">
+      <div class="stage-label" style="left:32px;top:32px">External source</div>
+      <div class="stage-label" style="left:292px;top:32px">API workflows</div>
+      <div class="stage-label" style="left:552px;top:32px">Local storage</div>
+      <div class="stage-label" style="left:812px;top:32px">Notebook analysis</div>
+
+      <article id="oanda" class="node" role="button" tabindex="0" data-node="oanda">
+        <div class="kind">External API</div>
+        <strong>OANDA Practice</strong>
+        <div class="detail">Authenticated REST requests</div>
+      </article>
+      <article id="instruments" class="node" role="button" tabindex="0" data-node="instruments">
+        <div class="kind">Instrument discovery</div>
+        <strong>Account instruments</strong>
+        <div class="detail">name · type · pip · margin</div>
+      </article>
+      <article id="candles" class="node" role="button" tabindex="0" data-node="candles">
+        <div class="kind">Market data</div>
+        <strong>Candle endpoint</strong>
+        <div class="detail">count · H1 · MBA price fields</div>
+      </article>
+      <article id="cache" class="node" role="button" tabindex="0" data-node="cache">
+        <div class="kind">Pickle cache</div>
+        <strong>his_data / instruments</strong>
+        <div class="detail">4000 candles per EUR/... pair</div>
+      </article>
+      <article id="pandas" class="node" role="button" tabindex="0" data-node="pandas">
+        <div class="kind">Transformation</div>
+        <strong>pandas DataFrame</strong>
+        <div class="detail">numeric columns · OHLC selection</div>
+      </article>
+      <article id="moving-average" class="node" role="button" tabindex="0" data-node="moving-average">
+        <div class="kind">Feature generation</div>
+        <strong>Rolling averages</strong>
+        <div class="detail">MA 8 · 16 · 32 · 64 · 128 · 256</div>
+      </article>
+      <article id="plotly" class="node" role="button" tabindex="0" data-node="plotly">
+        <div class="kind">Visualization</div>
+        <strong>Plotly chart</strong>
+        <div class="detail">candlesticks + MA spline traces</div>
+      </article>
+
+      <div id="a1" class="arrow" aria-hidden="true"></div>
+      <div id="a2" class="arrow" aria-hidden="true"></div>
+      <div id="a3" class="arrow" aria-hidden="true"></div>
+      <div id="a4" class="arrow" aria-hidden="true"></div>
+      <div id="a5" class="arrow" aria-hidden="true"></div>
+      <aside class="flow-note">
+        <strong>Notebook flow</strong><br>
+        instruments.pkl → pair/granularity selection → read Pickle → numeric conversion → drop incomplete MA rows → Plotly render
+      </aside>
+    </section>
+    <div class="legend" aria-label="Diagram legend">
+      <span>Selectable component</span>
+      <span>Green outline indicates the active component</span>
+    </div>
+  </main>
+  <script>
+    async function setHighlight(node) {
+      if (node) {
+        await fetch("/highlight", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ node })
+        });
+      } else {
+        await fetch("/reset", { method: "POST" });
+      }
+      await renderState();
+    }
+    async function renderState() {
+      const response = await fetch("/state");
+      const state = await response.json();
+      document.querySelectorAll("[data-node]").forEach(element => {
+        const selected = element.dataset.node === state.highlighted;
+        element.classList.toggle("selected", selected);
+        element.setAttribute("aria-pressed", String(selected));
+      });
+    }
+    document.querySelectorAll("[data-node]").forEach(element => {
+      element.addEventListener("click", () => setHighlight(element.dataset.node));
+      element.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          setHighlight(element.dataset.node);
+        }
+      });
+    });
+    document.getElementById("reset").addEventListener("click", () => setHighlight(null));
+    renderState();
+  </script>
+</body>
+</html>
