@@ -56,7 +56,7 @@ def process_data(ma_short, ma_long, price_data):
 
 def process_results(results):
     results_list = [r.result_ob() for r in results]
-    final_df = pd.DataFrame.from_dict(results_list)
+    final_df = pd.DataFrame(results_list)
 
     final_df.to_pickle('ma_test_res.pkl')
     print(final_df.shape, final_df.num_trades.sum())
